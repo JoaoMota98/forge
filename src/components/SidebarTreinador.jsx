@@ -1,5 +1,37 @@
-import {Dumbbell} from "lucide-react";
+import { Dumbbell, Plus, Trash2} from "lucide-react";
+import { useState } from "react"; // 1. Importamos o Hook
+
 export function SidebarTreinador() {
+  // 2. Criamos o Estado. O valor inicial é um Array de Objetos com os treinos que você já tinha desenhado.
+  const [treinos, setTreinos] = useState([
+    { id: 1, letra: 'A', titulo: 'Treino A', descricao: 'Peito & Tríceps', ativo: true },
+    { id: 2, letra: 'B', titulo: 'Treino B', descricao: 'Costas & Bíceps', ativo: false }
+  ]);
+
+  // 3. Função que será disparada ao clicar no botão de adicionar
+  function adicionarNovoTreino() {
+    const novaLetra = String.fromCharCode(65 + treinos.length); // Gera a próxima letra do alfabeto (C, D, E...)
+    
+    const novoTreino = {
+      id: Date.now(), // Gera um ID único baseado no tempo
+      letra: novaLetra,
+      titulo: `Treino ${novaLetra}`,
+      descricao: 'Novo grupo muscular',
+      ativo: false
+    };
+
+    // 4. A Regra de Ouro do React: Nunca modifique o array diretamente.
+    // Usamos o setTreinos para criar um NOVO array. 
+    // Os três pontos (...) copiam tudo que já existia, e colocamos o novoTreino no final.
+    setTreinos([...treinos, novoTreino]);
+  }
+
+  function removerTreino(id) {
+    // Filtra o array para remover o treino com o ID correspondente
+    const treinosAtualizados = treinos.filter(treino => treino.id !== id);
+    setTreinos(treinosAtualizados);
+  }
+
   return (
     <aside className="w-64 bg-surface h-screen border-r border-border p-4 flex flex-col justify-between shrink-0">
       <div>
@@ -7,7 +39,7 @@ export function SidebarTreinador() {
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 bg-primary rounded-full flex items-center justify-center">
-               <Dumbbell size={16} className=" text-black"/>
+               <Dumbbell size={16} className="text-black"/>
             </div>
             <span className="font-bold text-lg tracking-wider">FORGE</span>
           </div>
@@ -18,7 +50,7 @@ export function SidebarTreinador() {
         <div className="mb-8">
           <h3 className="text-xs text-muted font-semibold uppercase mb-2 tracking-wider">Rotina</h3>
           <p className="font-bold text-white">João Vitor</p>
-          <p className="text-sm text-muted">Hipertrofia • 5 dias</p>
+          <p className="text-xs text-muted">Hipertrofia • 5 dias</p>
         </div>
 
         {/* Divisões de Treino */}
@@ -26,25 +58,34 @@ export function SidebarTreinador() {
           <h3 className="text-xs text-muted font-semibold uppercase mb-3 tracking-wider">Divisões</h3>
           <div className="space-y-2">
             
-            {/* Aba Ativa (Treino A) */}
-            <button className="w-full text-left flex items-center gap-3 p-3 bg-border rounded-md">
-              <div className="w-8 h-8 bg-primary text-background flex items-center justify-center font-bold rounded">A</div>
-              <div>
-                <p className="font-bold text-sm text-white">Treino A</p>
-                <p className="text-xs text-muted">Peito & Tríceps</p>
-              </div>
-            </button>
-
-            {/* Aba Inativa (Treino B) */}
-            <button className="w-full text-left flex items-center gap-3 p-3 hover:bg-border/50 rounded-md transition-colors">
-              <div className="w-8 h-8 bg-background border border-border flex items-center justify-center font-bold rounded text-muted">B</div>
-              <div>
-                <p className="font-bold text-sm text-muted">Treino B</p>
-                <p className="text-xs text-muted">Costas & Bíceps</p>
-              </div>
-            </button>
+            {/* 5. A Mágica da Renderização: O loop .map() */}
+            {/* O React vai rodar esse código uma vez para cada item dentro da variável 'treinos' */}
+            {treinos.map((treino) => (
+              <button 
+                key={treino.id} 
+                className={`w-full cursor-pointer text-left flex justify-between items-center gap-3 p-3 rounded-md transition-colors ${treino.ativo ? 'bg-border' : 'hover:bg-border/50'}`}
+              >
+                <div className={`w-8 h-8 flex items-center justify-center font-bold rounded ${treino.ativo ? 'bg-primary text-background' : 'bg-background border border-border text-muted'}`}>
+                  {treino.letra}
+                </div>
+                
+                <div className="justify-start flex-1 flex flex-col gap-1">
+                  <p className={`font-bold text-sm ${treino.ativo ? 'text-white' : 'text-muted'}`}>{treino.titulo}</p>
+                  <p className="text-xs text-muted">{treino.descricao}</p>
+                </div>
+                <div onClick={()=> removerTreino(treino.id)} className="cursor-pointer flex justify-end items-end hover:text-red-600 transition-all"><Trash2 size={16} /></div>
+              </button>
+            ))}
 
           </div>
+
+          {/* Botão de Adicionar Treino */}
+          <button 
+            onClick={adicionarNovoTreino}
+            className="mt-4 w-full py-2 cursor-pointer border border-dashed border-border rounded-md text-sm text-primary hover:bg-border/50 transition-colors flex items-center justify-center gap-2"
+          >
+            <Plus size={16} /> Adicionar
+          </button>
         </div>
       </div>
 
